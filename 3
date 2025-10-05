@@ -1,0 +1,74 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Преобразование дроби к несократимому виду ===");
+        
+        // Ввод числителя
+        Console.Write("Введите числитель M: ");
+        int numerator;
+        if (!int.TryParse(Console.ReadLine(), out numerator))
+        {
+            Console.WriteLine("Ошибка: введите целое число для числителя!");
+            return;
+        }
+        
+        // Ввод знаменателя
+        Console.Write("Введите знаменатель N: ");
+        int denominator;
+        if (!int.TryParse(Console.ReadLine(), out denominator))
+        {
+            Console.WriteLine("Ошибка: введите целое число для знаменателя!");
+            return;
+        }
+        
+        // Проверка знаменателя на ноль
+        if (denominator == 0)
+        {
+            Console.WriteLine("Ошибка: знаменатель не может быть равен нулю!");
+            return;
+        }
+        
+        // Преобразование дроби к несократимому виду
+        SimplifyFraction(ref numerator, ref denominator);
+        
+        // Вывод результата
+        Console.WriteLine($"Результат: {numerator} / {denominator}");
+    }
+    
+    // Метод для нахождения наибольшего общего делителя (НОД)
+    static int FindGCD(int a, int b)
+    {
+        // Используем алгоритм Евклида
+        a = Math.Abs(a);
+        b = Math.Abs(b);
+        
+        while (b != 0)
+        {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+        return a;
+    }
+    
+    // Метод для упрощения дроби
+    static void SimplifyFraction(ref int numerator, ref int denominator)
+    {
+        // Находим НОД числителя и знаменателя
+        int gcd = FindGCD(numerator, denominator);
+        
+        // Делим числитель и знаменатель на их НОД
+        numerator /= gcd;
+        denominator /= gcd;
+        
+        // Обрабатываем знак дроби
+        if (denominator < 0)
+        {
+            numerator = -numerator;
+            denominator = -denominator;
+        }
+    }
+}

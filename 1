@@ -1,0 +1,170 @@
+using System;
+
+namespace MaclaurinSeries
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== Вычисление функции с помощью ряда Маклорена ===");
+            
+            while (true)
+            {
+                Console.WriteLine("\nВыберите операцию:");
+                Console.WriteLine("1 - Вычисление функции с заданной точностью");
+                Console.WriteLine("2 - Вычисление n-го члена ряда");
+                Console.WriteLine("3 - Выход");
+                
+                Console.Write("Ваш выбор: ");
+                string choice = Console.ReadLine();
+                
+                switch (choice)
+                {
+                    case "1":
+                        CalculateWithPrecision();
+                        break;
+                    case "2":
+                        CalculateNthTerm();
+                        break;
+                    case "3":
+                        Console.WriteLine("Программа завершена.");
+                        return;
+                    default:
+                        Console.WriteLine("Неверный выбор. Попробуйте снова.");
+                        break;
+                }
+            }
+        }
+        
+        // Функция e^x = 1 + x + x²/2! + x³/3! + ... + xⁿ/n! + ...
+        static double MaclaurinExp(double x, int n)
+        {
+            // Базовый случай: первый член ряда
+            if (n == 0)
+                return 1;
+            
+            // Рекурсивно вычисляем предыдущий член
+            double previousTerm = MaclaurinExp(x, n - 1);
+            
+            // Текущий член = предыдущий член * x / n
+            return previousTerm * x / n;
+        }
+        
+        static void CalculateWithPrecision()
+        {
+            try
+            {
+                Console.Write("Введите x: ");
+                double x = double.Parse(Console.ReadLine());
+                
+                Console.Write("Введите точность e (e < 0.01): ");
+                double epsilon = double.Parse(Console.ReadLine());
+                
+                if (epsilon >= 0.01)
+                {
+                    Console.WriteLine("Ошибка: точность должна быть меньше 0.01");
+                    return;
+                }
+                
+                double sum = 0;
+                double term;
+                int n = 0;
+                
+                Console.WriteLine("\nВычисление с точностью {0}:", epsilon);
+                Console.WriteLine("{0,-5} {1,-15} {2,-15} {3,-15}", "n", "Член ряда", "Сумма", "Погрешность");
+                Console.WriteLine(new string('-', 60));
+                
+                do
+                {
+                    term = MaclaurinExp(x, n);
+                    double previousSum = sum;
+                    sum += term;
+                    double error = Math.Abs(sum - previousSum);
+                    
+                    Console.WriteLine("{0,-5} {1,-15:F8} {2,-15:F8} {3,-15:F8}", 
+                                    n, term, sum, error);
+                    
+                    n++;
+                    
+                    // Защита от бесконечного цикла
+                    if (n > 1000)
+                    {
+                        Console.WriteLine("Превышено максимальное количество итераций (1000)");
+                        break;
+                    }
+                    
+                } while (Math.Abs(term) > epsilon);
+                
+                double exactValue = Math.Exp(x);
+                double totalError = Math.Abs(exactValue - sum);
+                
+                Console.WriteLine("\nРезультаты:");
+                Console.WriteLine("Приближенное значение: {0:F8}", sum);
+                Console.WriteLine("Точное значение (Math.Exp): {0:F8}", exactValue);
+                Console.WriteLine("Общая погрешность: {0:F8}", totalError);
+                Console.WriteLine("Количество итераций: {0}", n);
+            }
+            catch (FormatException)
+            {
+                Console.WriteLine("Ошибка: неверный формат ввода");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка: {ex.Message}");
+            }
+        }
+        
+        static void CalculateNthTerm()
+        {
+            try
+            {
+                Console.Write("Введите x: ");
+                double x = double.Parse(Console.ReadLine());
+                
+                Console.Write("Введите n (номер члена ряда, начиная с 0): ");
+                int n = int.Parse(Console.ReadLine());
+                
+                if (n < 0)
+                {
+                    Console.WriteLine("Ошибка: n должен быть неотрицательным");
+                    return;
+                }
+                
+                double term = MaclaurinExp(x, n);
+                
+                Console.WriteLine("\nРезультат:");
+                Console.WriteLine("{0}-й член ряда Маклорена для e^({1}): {2:F8}", n, x, term);
+                Console.WriteLine("Формула: x^{0}/{0}! = {1}^{2}/{2}!", n, x, n);
+                
+                // Дополнительная информация для понимания формулы
+                if (n > 0)
+                {
+                    long factorial = CalculateFactorial(n);
+                    Console.WriteLine("Знаменатель ({0}!) = {1}", n, factorial);
+                }
+            }
+            catch (FormatException)
+            {
+                Console.WriteLine("Ошибка: неверный формат ввода");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка: {ex.Message}");
+            }
+        }
+        
+        // Вспомогательная функция для вычисления факториала
+        static long CalculateFactorial(int n)
+        {
+            if (n == 0 || n == 1)
+                return 1;
+            
+            long result = 1;
+            for (int i = 2; i <= n; i++)
+            {
+                result *= i;
+            }
+            return result;
+        }
+    }
+}

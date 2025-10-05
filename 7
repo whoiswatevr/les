@@ -1,0 +1,82 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Расчет максимальной толщины защиты для марсианской базы ===");
+        
+        // Ввод данных
+        int n = GetPositiveNumber("Введите n (количество модулей): ");
+        int a = GetPositiveNumber("Введите a (длина модуля): ");
+        int b = GetPositiveNumber("Введите b (ширина модуля): ");
+        int w = GetPositiveNumber("Введите w (ширина поля): ");
+        int h = GetPositiveNumber("Введите h (длина поля): ");
+        
+        // Ищем максимальную толщину защиты с помощью бинарного поиска
+        int maxD = FindMaxProtectionThickness(n, a, b, w, h);
+        
+        Console.WriteLine($"\nОтвет d = {maxD}");
+    }
+    
+    static int GetPositiveNumber(string message)
+    {
+        while (true)
+        {
+            Console.Write(message);
+            if (int.TryParse(Console.ReadLine(), out int number) && number > 0)
+            {
+                return number;
+            }
+            Console.WriteLine("Ошибка: введите положительное целое число!");
+        }
+    }
+    
+    static int FindMaxProtectionThickness(int n, int a, int b, int w, int h)
+    {
+        int left = 0;
+        int right = Math.Min(w, h); // Максимально возможная толщина защиты
+        
+        while (left <= right)
+        {
+            int mid = left + (right - left) / 2;
+            
+            // Проверяем, помещаются ли модули с защитой толщиной mid
+            if (CanFitModules(n, a, b, w, h, mid))
+            {
+                // Если помещаются, пробуем увеличить толщину
+                left = mid + 1;
+            }
+            else
+            {
+                // Если не помещаются, уменьшаем толщину
+                right = mid - 1;
+            }
+        }
+        
+        // right содержит максимальную толщину, при которой модули еще помещаются
+        return right;
+    }
+    
+    static bool CanFitModules(int n, int a, int b, int w, int h, int d)
+    {
+        // Вычисляем размеры модуля с защитой
+        int moduleWidth = a + 2 * d;
+        int moduleHeight = b + 2 * d;
+        
+        // Пробуем два варианта ориентации модулей на поле
+        
+        // Вариант 1: модули ориентированы как a×b
+        int cols1 = w / moduleWidth;
+        int rows1 = h / moduleHeight;
+        int maxModules1 = cols1 * rows1;
+        
+        // Вариант 2: модули ориентированы как b×a (повернуты на 90 градусов)
+        int cols2 = w / moduleHeight;
+        int rows2 = h / moduleWidth;
+        int maxModules2 = cols2 * rows2;
+        
+        // Проверяем, достаточно ли места в любом из вариантов
+        return maxModules1 >= n || maxModules2 >= n;
+    }
+}

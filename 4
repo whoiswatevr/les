@@ -1,0 +1,84 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Угадывание числа от 0 до 63 ===");
+        Console.WriteLine("Загадайте число от 0 до 63.");
+        Console.WriteLine("Отвечайте на вопросы: 1 - да, 0 - нет");
+        Console.WriteLine("Нажмите любую клавишу, когда будете готовы...");
+        Console.ReadKey();
+        Console.WriteLine("\n");
+
+        int low = 0;
+        int high = 63;
+        int attempts = 0;
+        int maxAttempts = 7;
+
+        while (attempts < maxAttempts)
+        {
+            int mid = (low + high) / 2;
+            attempts++;
+
+            Console.Write($"Вопрос {attempts}: Ваше число больше {mid}? (1-да/0-нет): ");
+            
+            int answer;
+            if (!int.TryParse(Console.ReadLine(), out answer) || (answer != 0 && answer != 1))
+            {
+                Console.WriteLine("Пожалуйста, введите 1 (да) или 0 (нет)!");
+                attempts--; // Не засчитываем некорректную попытку
+                continue;
+            }
+
+            if (answer == 1)
+            {
+                // Число больше mid
+                low = mid + 1;
+            }
+            else
+            {
+                // Число меньше или равно mid
+                high = mid;
+            }
+
+            // Если границы сошлись - число найдено
+            if (low == high)
+            {
+                Console.WriteLine($"\n🎉 Я угадал! Ваше число: {low}");
+                Console.WriteLine($"Понадобилось попыток: {attempts}");
+                return;
+            }
+
+            // Проверяем, не остался ли один вариант
+            if (high - low == 1)
+            {
+                // Спрашиваем про нижнюю границу
+                attempts++;
+                Console.Write($"Вопрос {attempts}: Ваше число равно {low}? (1-да/0-нет): ");
+                
+                if (!int.TryParse(Console.ReadLine(), out answer) || (answer != 0 && answer != 1))
+                {
+                    Console.WriteLine("Пожалуйста, введите 1 (да) или 0 (нет)!");
+                    attempts--;
+                    continue;
+                }
+
+                if (answer == 1)
+                {
+                    Console.WriteLine($"\n🎉 Я угадал! Ваше число: {low}");
+                }
+                else
+                {
+                    Console.WriteLine($"\n🎉 Я угадал! Ваше число: {high}");
+                }
+                Console.WriteLine($"Понадобилось попыток: {attempts}");
+                return;
+            }
+        }
+
+        // Если не угадали за 7 попыток (теоретически невозможно)
+        Console.WriteLine($"\nПохоже, я не смог угадать число за {maxAttempts} попыток.");
+        Console.WriteLine($"Оставшиеся варианты: от {low} до {high}");
+    }
+}

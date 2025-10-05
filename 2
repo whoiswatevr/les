@@ -1,0 +1,55 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Проверка счастливого билета ===");
+        
+        Console.Write("Введите шестизначный номер билета: ");
+        int ticketNumber;
+        
+        // Проверка корректности ввода
+        if (!int.TryParse(Console.ReadLine(), out ticketNumber))
+        {
+            Console.WriteLine("Ошибка: введите целое число!");
+            return;
+        }
+        
+        // Проверка что число шестизначное
+        if (ticketNumber < 100000 || ticketNumber > 999999)
+        {
+            Console.WriteLine("Ошибка: номер билета должен быть шестизначным!");
+            return;
+        }
+        
+        // Разбиваем число на отдельные цифры
+        int digit1 = ticketNumber / 100000;                    // Первая цифра
+        int digit2 = (ticketNumber / 10000) % 10;             // Вторая цифра
+        int digit3 = (ticketNumber / 1000) % 10;              // Третья цифра
+        int digit4 = (ticketNumber / 100) % 10;               // Четвертая цифра
+        int digit5 = (ticketNumber / 10) % 10;                // Пятая цифра
+        int digit6 = ticketNumber % 10;                       // Шестая цифра
+        
+        // Вычисляем суммы первых трех и последних трех цифр
+        int sumFirstThree = digit1 + digit2 + digit3;
+        int sumLastThree = digit4 + digit5 + digit6;
+        
+        // Проверяем, является ли билет счастливым
+        bool isLucky = sumFirstThree == sumLastThree;
+        
+        // Выводим результат
+        Console.WriteLine($"\nАнализ билета {ticketNumber:D6}:");
+        Console.WriteLine($"Первые три цифры: {digit1} + {digit2} + {digit3} = {sumFirstThree}");
+        Console.WriteLine($"Последние три цифры: {digit4} + {digit5} + {digit6} = {sumLastThree}");
+        
+        if (isLucky)
+        {
+            Console.WriteLine("🎉 Это СЧАСТЛИВЫЙ билет! 🎉");
+        }
+        else
+        {
+            Console.WriteLine("❌ Это обычный билет");
+        }
+    }
+}

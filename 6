@@ -1,0 +1,67 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Моделирование роста бактерий и действия антибиотика ===");
+        
+        // Ввод данных
+        Console.Write("Введите количество бактерий: ");
+        int bacteria;
+        if (!int.TryParse(Console.ReadLine(), out bacteria) || bacteria < 0)
+        {
+            Console.WriteLine("Ошибка: введите неотрицательное целое число для бактерий!");
+            return;
+        }
+        
+        Console.Write("Введите количество антибиотика: ");
+        int antibiotic;
+        if (!int.TryParse(Console.ReadLine(), out antibiotic) || antibiotic < 0)
+        {
+            Console.WriteLine("Ошибка: введите неотрицательное целое число для антибиотика!");
+            return;
+        }
+        
+        Console.WriteLine("\nРезультаты моделирования:");
+        Console.WriteLine("*************************");
+        
+        // Моделирование по часам
+        int hour = 0;
+        int antibioticEffect = 10; // Начальная эффективность антибиотика
+        
+        while (bacteria > 0 && antibiotic > 0 && antibioticEffect > 0)
+        {
+            hour++;
+            
+            // Фаза 1: Размножение бактерий (удвоение)
+            bacteria *= 2;
+            
+            // Фаза 2: Действие антибиотика
+            int bacteriaKilled = Math.Min(bacteria, antibioticEffect);
+            bacteria -= bacteriaKilled;
+            
+            // Уменьшаем эффективность антибиотика для следующего часа
+            antibioticEffect--;
+            
+            // Выводим результат текущего часа
+            Console.WriteLine($"После {hour} часа бактерий осталось {bacteria}");
+            
+            // Проверяем условия завершения
+            if (bacteria <= 0)
+            {
+                Console.WriteLine("Все бактерии уничтожены!");
+                break;
+            }
+            
+            if (antibioticEffect <= 0)
+            {
+                Console.WriteLine("Антибиотик перестал действовать!");
+                break;
+            }
+        }
+        
+        Console.WriteLine("*************************");
+        Console.WriteLine($"Моделирование завершено после {hour} часов");
+    }
+}
